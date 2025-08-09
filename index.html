@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة X و O</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #f4f4f4;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    margin-top: 20px;
+    color: #333;
+  }
+  .mode-select {
+    margin: 15px 0;
+  }
+  button {
+    padding: 10px 20px;
+    margin: 5px;
+    border: none;
+    background: #4CAF50;
+    color: white;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #45a049;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    gap: 5px;
+    justify-content: center;
+    margin: 20px auto;
+  }
+  .cell {
+    background: red; /* خلفية المربعات */
+    color: black; /* لون النص */
+    font-size: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: bold;
+  }
+  .cell.taken {
+    pointer-events: none;
+  }
+  @media (max-width: 500px) {
+    .board {
+      grid-template-columns: repeat(3, 80px);
+      grid-template-rows: repeat(3, 80px);
+    }
+    .cell {
+      font-size: 30px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>لعبة X و O</h1>
+
+<div class="mode-select">
+  <button onclick="startGame('friend')">ضد صديق</button>
+  <button onclick="startGame('computer')">ضد الكمبيوتر</button>
+</div>
+
+<div id="status"></div>
+<div class="board" id="board"></div>
+
+<script>
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let currentPlayer = "X";
+  let gameMode = "";
+  let gameActive = false;
+
+  function startGame(mode) {
+    gameMode = mode;
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameActive = true;
+    document.getElementById("status").textContent = "الدور على: " + currentPlayer;
+    renderBoard();
+  }
+
+  function renderBoard() {
+    const boardDiv = document.getElementById("board");
+    boardDiv.innerHTML = "";
+    board.forEach((cell, index) => {
+      const cellDiv = document.createElement("div");
+      cellDiv.classList.add("cell");
+      if (cell) cellDiv.classList.add("taken");
+      cellDiv.textContent = cell;
+      cellDiv.addEventListener("click", () => makeMove(index));
+      boardDiv.appendChild(cellDiv);
+    });
+  }
+
+  function makeMove(index) {
+    if (!gameActive || board[index]) return;
+    board[index] = currentPlayer;
+    renderBoard();
+    if (checkWinner()) {
+      document.getElementById("status").textContent = `🎉 اللاعب ${currentPlayer} فاز!`;
+      gameActive = false;
+      return;
+    }
+    if (!board.includes("")) {
+      document.getElementById("status").textContent = "تعادل!";
+      gameActive = false;
+      return;
+    }
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    document.getElementById("status").textContent = "الدور على: " + currentPlayer;
+
+    if (gameMode === "computer" && currentPlayer === "O") {
+      setTimeout(computerMove, 500);
+    }
+  }
+
+  function computerMove() {
+    let emptyCells = board.map((cell, index) => cell === "" ? index : null).filter(val => val !== null);
+    let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    makeMove(randomIndex);
+  }
+
+  function checkWinner() {
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+    return winPatterns.some(pattern => {
+      const [a,b,c] = pattern;
+      return board[a] && board[a] === board[b] && board[a] === board[c];
+    });
+  }
+</script>
+
+</body>
+</html>
